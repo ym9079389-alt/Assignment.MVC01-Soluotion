@@ -1,3 +1,5 @@
+using Assignment.MVC01.CustomMiddleware;
+
 namespace Assignment.MVC01
 {
     public class Program
@@ -10,6 +12,17 @@ namespace Assignment.MVC01
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
+
+            app.UseMiddleware<RequestTimingMiddleware>();
+
+            app.Use(async (context, next) =>
+            {
+                // Request 
+                Console.WriteLine("Hye");
+                await next.Invoke();
+                // Response Status Code
+                Console.WriteLine("Bye");
+            });
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -25,6 +38,13 @@ namespace Assignment.MVC01
             app.UseAuthorization();
 
             app.MapStaticAssets();
+
+            //app.MapControllerRoute(
+            //    name: "Shop",
+            //    pattern: "Product/GetById/{Id}",
+            //    defaults: new { controller = "Product", action = "GetById" }
+            //);
+
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
